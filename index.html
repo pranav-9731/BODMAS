@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BODMAS Quest — Order of Operations Game</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="screen-menu" class="screen active">
+    <div class="menu-bg-shapes">
+      <span class="shape s1">+</span>
+      <span class="shape s2">×</span>
+      <span class="shape s3">( )</span>
+      <span class="shape s4">÷</span>
+      <span class="shape s5">−</span>
+      <span class="shape s6">^</span>
+    </div>
+
+    <div class="menu-card">
+      <div class="logo">
+        <span class="logo-b">B</span><span class="logo-o">O</span><span class="logo-d">D</span><span class="logo-m">M</span><span class="logo-a">A</span><span class="logo-s">S</span>
+        <div class="logo-sub">Quest</div>
+      </div>
+      <p class="menu-tagline">Master the Order of Operations</p>
+      <div class="difficulty-selector">
+        <p class="selector-label">Choose Difficulty</p>
+        <div class="diff-btns">
+          <button class="diff-btn active" data-diff="easy">
+            <span class="diff-icon">🌱</span>
+            <span class="diff-name">Easy</span>
+          </button>
+          <button class="diff-btn" data-diff="medium">
+            <span class="diff-icon">🔥</span>
+            <span class="diff-name">Medium</span>
+          </button>
+          <button class="diff-btn" data-diff="hard">
+            <span class="diff-icon">⚡</span>
+            <span class="diff-name">Hard</span>
+          </button>
+        </div>
+      </div>
+      <div class="menu-options">
+        <label class="toggle-row">
+          <span>⏱ Timer Mode</span>
+          <div class="toggle-switch">
+            <input type="checkbox" id="toggle-timer" />
+            <span class="slider"></span>
+          </div>
+        </label>
+      </div>
+      <button class="btn-primary" id="btn-start">Play Now</button>
+      <button class="btn-secondary" id="btn-howto">How to Play</button>
+    </div>
+  </div>
+
+  <div id="screen-howto" class="screen">
+    <div class="howto-card">
+      <h2>How to Play</h2>
+      <div class="bodmas-legend">
+        <div class="legend-row"><span class="pill bracket">B</span> <strong>Brackets</strong> — solve innermost first</div>
+        <div class="legend-row"><span class="pill order">O</span> <strong>Orders</strong> — powers & roots</div>
+        <div class="legend-row"><span class="pill muldiv">D/M</span> <strong>Division & Multiplication</strong> — left to right</div>
+        <div class="legend-row"><span class="pill addsub">A/S</span> <strong>Addition & Subtraction</strong> — left to right</div>
+      </div>
+      <ol class="howto-steps">
+        <li>An expression is shown as <strong>coloured tiles</strong>.</li>
+        <li>Tap the <strong>operation tile</strong> that should be solved next.</li>
+        <li>Correct? ✅ The expression simplifies and you score points!</li>
+        <li>Wrong? ❌ You lose points and get a hint.</li>
+        <li>Solve every step to complete the level.</li>
+      </ol>
+      <button class="btn-primary" id="btn-back-menu">Got it!</button>
+    </div>
+  </div>
+
+  <div id="screen-game" class="screen">
+
+    <div class="hud">
+      <div class="hud-left">
+        <button class="btn-icon" id="btn-menu-back" title="Menu">⬅</button>
+        <div class="hud-level">
+          <span class="hud-label">Level</span>
+          <span id="hud-level-num">1</span>
+        </div>
+      </div>
+      <div class="hud-center">
+        <div class="score-display">
+          <span class="hud-label">Score</span> 
+          <span id="hud-score">0</span>
+        </div>
+        <div class="streak-display" id="streak-display">
+          <span id="streak-fire">🔥</span>
+          <span id="hud-streak">0</span>
+        </div>
+      </div>
+      <div class="hud-right">
+        <div id="timer-hud" class="timer-hud hidden">
+          <span class="hud-label">Time</span>
+          <span id="hud-timer">30</span>
+        </div>
+        <button class="btn-icon hint-btn" id="btn-hint" title="Hint">💡</button>
+      </div>
+    </div>
+
+    <div class="rulebar">
+      <span class="rule-item rule-bracket" id="rule-B">B</span>
+      <span class="rule-sep">›</span>
+      <span class="rule-item rule-order" id="rule-O">O</span>
+      <span class="rule-sep">›</span>
+      <span class="rule-item rule-muldiv" id="rule-D">D</span>
+      <span class="rule-item rule-muldiv" id="rule-M">M</span>
+      <span class="rule-sep">›</span>
+      <span class="rule-item rule-addsub" id="rule-A">A</span>
+      <span class="rule-item rule-addsub" id="rule-S">S</span>
+    </div>
+
+    <div class="arena">
+      <div class="expression-wrapper" id="expression-wrapper"></div>
+    </div>
+
+    <div id="feedback-banner" class="feedback-banner hidden">
+      <span id="feedback-text"></span>
+    </div>
+
+    <div id="hint-panel" class="hint-panel hidden">
+      <span id="hint-text"></span>
+      <button class="hint-close" id="hint-close">✕</button>
+    </div>
+
+    <div class="step-history" id="step-history"></div>
+
+    <div class="level-progress">
+      <div class="progress-label">
+        <span>Progress</span>
+        <span id="steps-label">0 / 0 steps</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progress-fill"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <div id="screen-complete" class="screen">
+    <div class="complete-card">
+      <div class="complete-stars" id="complete-stars">⭐⭐⭐</div>
+      <h2 id="complete-title">Level Complete!</h2>
+      <div class="complete-stats">
+        <div class="stat"><span class="stat-val" id="stat-score">0</span><span class="stat-lbl">Score</span></div>
+        <div class="stat"><span class="stat-val" id="stat-streak">0</span><span class="stat-lbl">Best Streak</span></div>
+        <div class="stat"><span class="stat-val" id="stat-time">--</span><span class="stat-lbl">Time</span></div>
+      </div>
+      <div class="complete-btns">
+        <button class="btn-primary" id="btn-next-level">Next Level ➜</button>
+        <button class="btn-secondary" id="btn-retry">Retry</button>
+        <button class="btn-ghost" id="btn-complete-menu">Menu</button>
+      </div>
+    </div>
+    <canvas id="confetti-canvas"></canvas>
+  </div>
+
+  <div id="screen-gameover" class="screen">
+    <div class="complete-card">
+      <div class="complete-icon">🏳️</div>
+      <h2>Game Over!</h2>
+      <p class="gameover-msg">Keep practicing ... you'll get it!</p>
+      <div class="complete-stats">
+        <div class="stat"><span class="stat-val" id="go-score">0</span><span class="stat-lbl">Score</span></div>
+      </div>
+      <div class="complete-btns">
+        <button class="btn-primary" id="btn-go-retry">Try Again</button>
+        <button class="btn-ghost" id="btn-go-menu">Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="game-footer">
+  <p>© 2026 BODMAS Quest | Developed by Pranav</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
